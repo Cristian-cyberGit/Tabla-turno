@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard ASRS - Tasa de Operaciones y Estado de Máquinas</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css?v=1.2">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Global Error Logger for Intranet Debugging -->
+  <script>
+    window.onerror = function(message, source, lineno, colno, error) {
+      console.error("Global JS Error caught:", message, "at", source, ":", lineno);
+      const errDiv = document.createElement('div');
+      errDiv.id = 'floating-js-error';
+      errDiv.style.position = 'fixed';
+      errDiv.style.bottom = '20px';
+      errDiv.style.left = '20px';
+      errDiv.style.backgroundColor = 'rgba(239, 68, 68, 0.95)';
+      errDiv.style.color = '#ffffff';
+      errDiv.style.padding = '16px';
+      errDiv.style.borderRadius = '8px';
+      errDiv.style.zIndex = '10000';
+      errDiv.style.fontSize = '13px';
+      errDiv.style.fontFamily = "'Outfit', sans-serif";
+      errDiv.style.maxWidth = '450px';
+      errDiv.style.border = '1px solid #dc2626';
+      errDiv.style.boxShadow = '0 10px 25px rgba(0,0,0,0.5)';
+      errDiv.innerHTML = `<div style="display:flex;gap:10px;align-items:flex-start;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size:18px;margin-top:2px;color:#fca5a5;"></i>
+        <div>
+          <strong style="display:block;margin-bottom:4px;color:#fca5a5;">Error de JavaScript Detectado</strong>
+          <span>${message}</span>
+          <span style="display:block;margin-top:8px;font-size:11px;color:#f87171;">Archivo: ${source.split('/').pop()}:${lineno}:${colno}</span>
+        </div>
+      </div>`;
+      document.body.appendChild(errDiv);
+      return false;
+    };
+  </script>
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- Sidebar / Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-cubes-stacked brand-icon"></i>
+        <div class="brand-text">
+          <h1>ASRS System</h1>
+          <span>Control Panel</span>
+        </div>
+      </div>
+      <nav class="sidebar-menu">
+        <a href="#" class="menu-item active" data-view="dashboard-view">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="#" class="menu-item" data-view="mezzanina-view">
+          <i class="fa-solid fa-box-archive"></i>
+          <span>Repuestos Mezzanina</span>
+        </a>
+        <a href="#" class="menu-item" data-view="ubt-nbs-view">
+          <i class="fa-solid fa-screwdriver-wrench"></i>
+          <span>UBT & NBS-90</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">
+            <i class="fa-solid fa-user-gear"></i>
+          </div>
+          <div class="user-info">
+            <span class="user-name">Operador</span>
+            <span class="user-role">Administrador</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- Dashboard View Panel -->
+      <div id="dashboard-view" class="view-panel active">
+        <!-- Header -->
+      <header class="app-header">
+        <div class="header-title">
+          <h2>Panel de Monitoreo General</h2>
+          <p>Visualización en tiempo real de entradas/salidas y estado de maquinaria (Excluyendo Transportadores)</p>
+        </div>
+        <div class="header-controls">
+          <div class="control-group">
+            <label for="shift-select"><i class="fa-solid fa-clock"></i> Turno:</label>
+            <select id="shift-select" class="custom-select">
+              <option value="manana">Mañana (06:00 - 14:00)</option>
+              <option value="tarde" selected>Tarde (14:00 - 22:00)</option>
+              <option value="noche">Noche (22:00 - 06:00)</option>
+            </select>
+          </div>
+          <div class="live-indicator">
+            <span class="indicator-dot blinking"></span>
+            <span>EN VIVO</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card" id="kpi-entrada">
+          <div class="kpi-icon icon-in">
+            <i class="fa-solid fa-right-to-bracket"></i>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Tasa Promedio Entrada</span>
+            <h3 class="kpi-value" id="total-entradas">0</h3>
+            <span class="kpi-trend trend-up"><i class="fa-solid fa-circle-info"></i> Neumáticos / min</span>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-salida">
+          <div class="kpi-icon icon-out">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Tasa Promedio Salida</span>
+            <h3 class="kpi-value" id="total-salidas">0</h3>
+            <span class="kpi-trend trend-up"><i class="fa-solid fa-circle-info"></i> Neumáticos / min</span>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-eficiencia">
+          <div class="kpi-icon icon-eff">
+            <i class="fa-solid fa-gauge-high"></i>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Eficiencia Operativa</span>
+            <h3 class="kpi-value" id="avg-efficiency">0%</h3>
+            <span class="kpi-trend trend-stable"><i class="fa-solid fa-minus"></i> Óptimo (>90%)</span>
+          </div>
+        </div>
+        <div class="kpi-card" id="kpi-alertas">
+          <div class="kpi-icon icon-alert">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div class="kpi-content">
+            <span class="kpi-label">Equipos Detenidos</span>
+            <h3 class="kpi-value" id="stopped-count">0</h3>
+            <span class="kpi-trend trend-down" id="stopped-trend"><i class="fa-solid fa-triangle-exclamation"></i>
+              Requiere atención</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Visualizations Grid (Bar Chart and Detailed Rates Table side-by-side) -->
+      <section class="dashboard-grid">
+        <!-- SBS Dynamic Detailed Rates Table -->
+        <div class="grid-card table-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-table-list"></i> Tabla Hora/Hora </h3>
+            <div class="table-legend-custom">
+              <span class="legend-item"><span class="legend-dot color-in"></span> Entrada</span>
+              <span class="legend-item"><span class="legend-dot color-out"></span> Salida</span>
+            </div>
+          </div>
+          <div class="card-body table-wrapper">
+            <div class="table-scroll-container">
+              <table class="sbs-rates-table">
+                <thead>
+                  <tr>
+                    <th>INICIO</th>
+                    <th>FIN</th>
+                    <th>INBOUND</th>
+                    <th>META</th>
+                    <th>OUTBOUND</th>
+                    <th>META</th>
+                    <th>COMENTARIOS</th>
+                    <th>TIEMPO INTERVENCIÓN</th>
+                    <th>CÓD. SAP</th>
+                    <th>AVISOS SAP</th>
+                  </tr>
+                </thead>
+                <tbody id="sbs-table-body">
+                  <!-- Dynamically populated in app.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Press Robot 24h State Distribution Card -->
+        <div class="grid-card chart-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-robot"></i> Estados de Robots de Prensa (24h)</h3>
+            <div class="control-group">
+              <select id="robot-chart-select" class="custom-select select-sm" style="padding: 6px 12px; font-size: 13px;">
+                <option value="L504-600B" selected>PRESS ROBOT 600B</option>
+                <option value="total">TODOS LOS ROBOTS (TOTAL)</option>
+                <option value="L504-600A">PRESS ROBOT 600A</option>
+                <option value="L504-500B">PRESS ROBOT 500B</option>
+                <option value="L504-500A">PRESS ROBOT 500A</option>
+                <option value="L504-400B">PRESS ROBOT 400B</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="pie-chart-wrapper">
+              <canvas id="robotKPIChart"></canvas>
+            </div>
+            <div class="robot-legend-grid" id="robot-legend-grid">
+              <!-- Dynamically populated in app.js -->
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Machines Status Section -->
+      <section class="machines-section" id="machines-section">
+        <div class="section-header-filters">
+          <div class="section-title">
+            <h3><i class="fa-solid fa-gears"></i> Estado Detallado de Máquinas</h3>
+            <p>Lista de equipos activos y detenidos. Haz clic en una máquina para ver detalles de fallas.</p>
+          </div>
+          <div class="filter-controls">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="machine-search" placeholder="Buscar máquina...">
+            </div>
+            <select id="status-filter" class="custom-select filter-select">
+              <option value="all">Todos los estados</option>
+              <option value="Running">Operando (Running)</option>
+              <option value="Stopped">Detenido (Stopped)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Machine Category Navigation Tabs/Pills -->
+        <div class="machine-category-tabs" id="category-tabs">
+          <button class="category-tab active" data-category="all">
+            <i class="fa-solid fa-border-all"></i>
+            <span>Todos</span>
+          </button>
+          <button class="category-tab" data-category="crane">
+            <i class="fa-solid fa-arrow-up-down-left-right"></i>
+            <span>Crane´s</span>
+          </button>
+          <button class="category-tab" data-category="press_robot">
+            <i class="fa-solid fa-robot"></i>
+            <span>Robot de Prensa</span>
+          </button>
+          <button class="category-tab" data-category="horseshoe">
+            <i class="fa-solid fa-ring"></i>
+            <span>Horse Shoes</span>
+          </button>
+          <button class="category-tab" data-category="plummer">
+            <i class="fa-solid fa-oil-can"></i>
+            <span>Plummer´s</span>
+          </button>
+          <button class="category-tab" data-category="load_robot">
+            <i class="fa-solid fa-truck-loading"></i>
+            <span>Robot Load</span>
+          </button>
+          <button class="category-tab" data-category="unload_robot">
+            <i class="fa-solid fa-dolly"></i>
+            <span>Robot Unload</span>
+          </button>
+        </div>
+
+        <div class="machines-container">
+          <!-- Machine List Grid -->
+          <div class="machines-grid" id="machines-grid">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Detailed Sidebar/Drawer for Fallas (Independent View) -->
+          <div class="machine-details-drawer" id="details-drawer">
+            <div class="drawer-header">
+              <h4>Detalle de Operación</h4>
+              <button class="close-drawer-btn" id="close-drawer-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="drawer-body" id="drawer-body">
+              <div class="no-selection-message">
+                <i class="fa-solid fa-circle-info"></i>
+                <p>Selecciona una máquina de la cuadrícula para ver el historial y desglose detallado de su
+                  funcionamiento.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      </div> <!-- End of dashboard-view -->
+
+      <!-- Mezzanina Spare Parts View Panel -->
+      <div id="mezzanina-view" class="view-panel">
+        <header class="app-header">
+          <div class="header-title">
+            <h2>Repuestos Mezzanina</h2>
+            <p>Repuestos más utilizados en el área ASRS (Stock y Ubicaciones)</p>
+          </div>
+          <div class="header-controls">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="mezzanina-search" placeholder="Buscar repuesto...">
+            </div>
+          </div>
+        </header>
+
+        <section class="machines-section">
+          <div class="section-header-filters">
+            <div class="section-title">
+              <h3><i class="fa-solid fa-box-archive"></i> Inventario de Mezzanina</h3>
+              <p>Busca o selecciona una categoría para filtrar los repuestos disponibles.</p>
+            </div>
+          </div>
+          <div class="machine-category-tabs" id="mezzanina-tabs">
+            <!-- Dynamically populated categories -->
+          </div>
+          <div class="card-body table-wrapper" style="margin-top: 20px;">
+            <div class="table-scroll-container">
+              <table class="sbs-rates-table">
+                <thead>
+                  <tr>
+                    <th>Nombre / Repuesto</th>
+                    <th>Descripción</th>
+                    <th>Código de Bodega</th>
+                    <th>Stock Bodega</th>
+                  </tr>
+                </thead>
+                <tbody id="mezzanina-table-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- UBT & NBS-90 View Panel -->
+      <div id="ubt-nbs-view" class="view-panel">
+        <header class="app-header">
+          <div class="header-title">
+            <h2>Control UBT & NBS-90</h2>
+            <p>Registro de mantenciones preventivas y repuestos específicos de transportadores UBT y NBS-90</p>
+          </div>
+          <div class="header-controls">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="ubt-nbs-search" placeholder="Buscar repuesto...">
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Selector Tabs for Systems -->
+        <div class="machine-category-tabs" id="ubt-nbs-tabs" style="margin-bottom: 24px;">
+          <button class="category-tab active" data-system="ubt_cc">
+            <i class="fa-solid fa-right-left"></i>
+            <span>UBT Conveyors CC</span>
+          </button>
+          <button class="category-tab" data-system="ubt_crane">
+            <i class="fa-solid fa-arrow-up-down-left-right"></i>
+            <span>UBT Crane (Tracción)</span>
+          </button>
+          <button class="category-tab" data-system="nbs90">
+            <i class="fa-solid fa-turn-up"></i>
+            <span>NBS-90 Conveyors</span>
+          </button>
+        </div>
+
+        <!-- System Content Wrapper -->
+        <div class="ubt-nbs-content-grid">
+          
+          <!-- Registry Table Card -->
+          <div class="grid-card">
+            <div class="card-header" style="gap: 16px; align-items: center; flex-wrap: wrap;">
+              <h3><i class="fa-solid fa-calendar-check"></i> Registro de Mantenciones (PM)</h3>
+              <div class="search-box" style="margin-left: auto; max-width: 250px; margin-top: 0; margin-bottom: 0;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="conveyor-reg-search" placeholder="Buscar conveyor o ubicación...">
+              </div>
+            </div>
+            
+            <!-- Sub-tabs for CC01, CC02, CC03 Filtering -->
+            <div class="sub-tabs-container" id="ubt-nbs-subtabs" style="display: none;">
+              <button class="sub-tab active" data-sub="all">TODOS</button>
+              <button class="sub-tab" data-sub="CC01">CC01</button>
+              <button class="sub-tab" data-sub="CC02">CC02</button>
+              <button class="sub-tab" data-sub="CC03">CC03</button>
+            </div>
+
+            <div class="card-body table-wrapper">
+              <div class="table-scroll-container" style="max-height: 480px; overflow-y: auto;">
+                <table class="sbs-rates-table">
+                  <thead id="ubt-nbs-reg-thead">
+                    <!-- Dynamically populated -->
+                  </thead>
+                  <tbody id="ubt-nbs-reg-tbody">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spares Table Card -->
+          <div class="grid-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-gears"></i> Repuestos Específicos</h3>
+              <span class="legend-item"><i class="fa-solid fa-warehouse"></i> Disponibilidad en Bodega</span>
+            </div>
+            <div class="card-body table-wrapper">
+              <div class="table-scroll-container" style="max-height: 480px; overflow-y: auto;">
+                <table class="sbs-rates-table">
+                  <thead>
+                    <tr>
+                      <th>Categoría / Tipo</th>
+                      <th>Repuesto</th>
+                      <th>Código Bodega</th>
+                      <th>Cant. Necesaria</th>
+                      <th>Stock Bodega</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ubt-nbs-spares-tbody">
+                    <!-- Dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Modal para Editar Registro de Mantención UBT/NBS-90 -->
+  <div id="ubt-nbs-edit-modal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-pen-to-square"></i> Editar Registro de Mantención</h3>
+        <button class="modal-close" id="close-edit-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="ubt-nbs-edit-form">
+          <input type="hidden" id="edit-row-system">
+          <input type="hidden" id="edit-row-ubicacion">
+          
+          <div class="form-group">
+            <label for="edit-row-label-conveyor" id="edit-row-label-conveyor-text">Conveyor / Máquina</label>
+            <input type="text" id="edit-row-conveyor-name" class="form-control" readonly style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted); cursor: not-allowed;">
+          </div>
+          
+          <div class="form-group">
+            <label for="edit-row-ubicacion-display">Ubicación Técnica</label>
+            <input type="text" id="edit-row-ubicacion-display" class="form-control" readonly style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted); cursor: not-allowed;">
+          </div>
+
+          <div class="form-group">
+            <label for="edit-row-aviso">Aviso SAP</label>
+            <input type="text" id="edit-row-aviso" class="form-control" placeholder="Ej: 7514356 o '-' si no aplica">
+          </div>
+          
+          <div class="form-group">
+            <label for="edit-row-estado">Estado de la Mantención</label>
+            <select id="edit-row-estado" class="form-control">
+              <option value="OK">OK</option>
+              <option value="PENDIENTE">PENDIENTE</option>
+              <option value="CRÍTICO">CRÍTICO</option>
+              <option value="EN REVISIÓN">EN REVISIÓN</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="edit-row-comentario">Comentario</label>
+            <textarea id="edit-row-comentario" class="form-control" rows="3" placeholder="Detalles de la última intervención o estado del equipo..."></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="edit-row-last-pm">Fecha Último Mantenimiento</label>
+            <input type="date" id="edit-row-last-pm" class="form-control">
+          </div>
+          
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary" id="cancel-edit-modal-btn">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para Generar Orden en SAP -->
+  <div id="sap-create-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width: 480px;">
+      <div class="modal-header" style="background-color: #1e3a8a; border-bottom: 1px solid var(--border-color);">
+        <h3><i class="fa-solid fa-bolt"></i> Generar Orden de Trabajo SAP</h3>
+        <button class="modal-close" id="close-sap-modal-btn">&times;</button>
+      </div>
+      <div class="modal-body" style="padding: 20px;">
+        <form id="sap-create-form">
+          <input type="hidden" id="sap-row-shift">
+          <input type="hidden" id="sap-row-hour">
+          
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13px; margin-bottom: 6px; color: var(--text-muted);">Intervalo Horario</label>
+            <input type="text" id="sap-row-interval-display" class="form-control" readonly style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted); cursor: not-allowed;">
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label for="sap-row-machine-select" style="display: block; font-size: 13px; margin-bottom: 6px; color: var(--text-main); font-weight: 600;">Seleccionar Equipo / Ubicación Técnica</label>
+            <select id="sap-row-machine-select" class="form-control" required style="background-color: #0c1122; border: 1px solid var(--border-color); color: var(--text-main); width: 100%; padding: 10px; border-radius: var(--border-radius-md);">
+              <!-- Populated dynamically with all machines -->
+            </select>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13px; margin-bottom: 6px; color: var(--text-muted);">Código de Aviso Asociado</label>
+            <input type="text" id="sap-row-aviso-display" class="form-control" readonly style="background: rgba(255, 255, 255, 0.05); color: var(--text-muted); cursor: not-allowed; font-family: monospace;">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label for="sap-row-description" style="display: block; font-size: 13px; margin-bottom: 6px; color: var(--text-main); font-weight: 600;">Descripción del Problema (Sincronizado de la Tabla)</label>
+            <textarea id="sap-row-description" class="form-control" rows="3" required style="background-color: #0c1122; border: 1px solid var(--border-color); color: var(--text-main); width: 100%; padding: 10px; border-radius: var(--border-radius-md); font-family: var(--font-family);" placeholder="Escribe el problema mecánico/eléctrico..."></textarea>
+          </div>
+          
+          <div class="modal-actions" style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+            <button type="button" class="btn btn-secondary" id="cancel-sap-modal-btn" style="background-color: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); color: var(--text-muted); cursor: pointer; padding: 10px 20px; border-radius: var(--border-radius-md);">Cancelar</button>
+            <button type="submit" class="btn btn-primary" style="background-color: #3b82f6; border: none; color: #ffffff; cursor: pointer; padding: 10px 20px; border-radius: var(--border-radius-md); font-weight: 600; display: flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-gears"></i> Generar Orden SAP
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Load Data and Main JS logic -->
+  <script src="machinesData.js"></script>
+  <script src="sparePartsData.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

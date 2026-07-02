@@ -1,0 +1,116 @@
+{
+  "sbsData": {
+    "sbs_comment_noche_22:00": "Turno anterior",
+    "sbs_comment_noche_01:00": "",
+    "sbs_comment_tarde_20:00": "",
+    "sbs_comment_noche_05:00": "",
+    "sbs_comment_tarde_14:00": "Turno Anterior",
+    "sbs_intervention_manana_08:00": "",
+    "sbs_comment_noche_02:00": "",
+    "sbs_intervention_manana_13:00": "",
+    "sbs_comment_manana_13:00": "",
+    "sbs_comment_tarde_18:00": "",
+    "sbs_comment_manana_12:00": "",
+    "sbs_comment_manana_06:00": "Turno Anterior",
+    "sbs_comment_tarde_21:00": "",
+    "sbs_intervention_manana_11:00": "",
+    "sbs_comment_manana_08:00": "",
+    "sbs_comment_tarde_17:00": "",
+    "sbs_comment_manana_09:00": "",
+    "sbs_intervention_manana_07:00": "",
+    "sbs_intervention_manana_10:00": "",
+    "sbs_intervention_manana_12:00": "",
+    "sbs_intervention_manana_09:00": "",
+    "sbs_intervention_manana_06:00": "",
+    "sbs_comment_manana_10:00": "",
+    "sbs_comment_noche_04:00": "",
+    "sbs_comment_tarde_15:00": "",
+    "sbs_comment_noche_23:00": "",
+    "sbs_comment_manana_07:00": "",
+    "sbs_comment_tarde_16:00": "",
+    "sbs_comment_manana_11:00": "",
+    "sbs_comment_tarde_19:00": "",
+    "sbs_comment_noche_00:00": "",
+    "sbs_comment_noche_03:00": "",
+    "sbs_notice_tarde_14:00": "AV-40080",
+    "sbs_intervention_noche_23:00": "",
+    "sbs_sap_noche_23:00": "",
+    "sbs_sap_noche_22:00": "",
+    "sbs_comment_noche_15:00": ""
+  },
+  "ubtNbsEdits": {},
+  "machineMaintenance": {
+    "maintenance_data_L504-CRANE02": {
+      "ots": [
+        {
+          "id": "OT-1045231",
+          "desc": "Reemplazo de escobillas de carbón en zapata colectora"
+        },
+        {
+          "id": "OT-1045288",
+          "desc": "Calibración de sensor láser SICK de distancia"
+        }
+      ],
+      "avisos": [
+        {
+          "id": "AV-4001254",
+          "desc": "Ruido anómalo en reductor de traslación"
+        },
+        {
+          "id": "AV-4001290",
+          "desc": "Desviación de alineación de riel guía"
+        }
+      ],
+      "spares": [
+        {
+          "name": "Zapata Colectora de Corriente 80A",
+          "sap": "SAP-1002345"
+        },
+        {
+          "name": "Sensor Láser de Distancia SICK",
+          "sap": "SAP-1005891"
+        },
+        {
+          "name": "Rueda de Fricción Vulkollan 280mm",
+          "sap": "SAP-1009988"
+        }
+      ]
+    },
+    "maintenance_data_L504-CRANE01": {
+      "ots": [
+        {
+          "id": "OT-1045231",
+          "desc": "Reemplazo de escobillas de carbón en zapata colectora"
+        },
+        {
+          "id": "OT-1045288",
+          "desc": "Calibración de sensor láser SICK de distancia"
+        }
+      ],
+      "avisos": [
+        {
+          "id": "AV-4001254",
+          "desc": "Ruido anómalo en reductor de traslación"
+        },
+        {
+          "id": "AV-4001290",
+          "desc": "Desviación de alineación de riel guía"
+        }
+      ],
+      "spares": [
+        {
+          "name": "Zapata Colectora de Corriente 80A",
+          "sap": "SAP-1002345"
+        },
+        {
+          "name": "Sensor Láser de Distancia SICK",
+          "sap": "SAP-1005891"
+        },
+        {
+          "name": "Rueda de Fricción Vulkollan 280mm",
+          "sap": "SAP-1009988"
+        }
+      ]
+    }
+  }
+}
